@@ -74,7 +74,8 @@ async function fromGitHub() {
     if (r.prerelease && !cfg.releaseSource.includePrereleases) continue;
     const assets = {};
     for (const p of platforms) {
-      const list = (r.assets || []).filter((a) => p.re.test(a.name) && a.state === 'uploaded');
+      // Test builds (licensing off, "*-TEST-not-for-sale*") must never become a download button.
+      const list = (r.assets || []).filter((a) => p.re.test(a.name) && a.state === 'uploaded' && !/TEST-not-for-sale/i.test(a.name));
       // Prefer an installer ("setup") over other matches, e.g. NSIS setup.exe vs. stray tools.
       const a = list.find((x) => /setup|install/i.test(x.name)) ?? list[0];
       if (!a) continue;
