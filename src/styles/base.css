@@ -217,3 +217,26 @@ code { font-family: var(--mono); font-size: 0.88em; background: rgba(255,255,255
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ── macOS first-launch walkthrough (opens after "Download for macOS") ── */
+.mac-lead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; color: var(--text) !important; }
+.mac-lead svg { color: var(--ok); flex: none; }
+.mac-steps { list-style: none; counter-reset: step; padding-left: 0 !important; gap: 14px !important; margin-top: 18px !important; }
+.mac-steps > li { counter-increment: step; position: relative; padding: 16px 18px 16px 58px; border: 1px solid var(--line); border-radius: var(--r); background: rgba(255,255,255,.025); }
+.mac-steps > li::before { content: counter(step); position: absolute; left: 16px; top: 15px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; color: var(--bg); background: var(--accent); }
+.mac-steps > li h3 { margin: 2px 0 6px; font-size: 16px; }
+.mac-steps > li p + p { margin-top: 8px; }
+.mac-steps .sub { padding-left: 20px; margin: 6px 0 8px; }
+.mac-alert { max-width: 300px; margin: 12px auto; padding: 18px 16px 14px; border-radius: 14px; text-align: center; background: #ececec; color: #1d1d1f; box-shadow: 0 12px 40px rgba(0,0,0,.45); font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", var(--font); }
+.mac-alert-icon { width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 26px; color: #fff; background: linear-gradient(#ffcc4d, #f5a623); }
+.doc .mac-alert p { color: #1d1d1f !important; }
+.doc .mac-alert .mac-alert-title { font-weight: 700; font-size: 13.5px; line-height: 1.3; }
+.doc .mac-alert .mac-alert-text { font-size: 12px; margin-top: 6px; color: #3a3a3c !important; }
+.mac-alert-btns { display: grid; gap: 6px; margin-top: 14px; }
+.mac-btn { display: block; padding: 6px 10px; border-radius: 7px; font-size: 13px; background: #fff; color: #1d1d1f; }
+.mac-btn.hl { background: #0a84ff; color: #fff; font-weight: 600; outline: 3px solid rgba(10,132,255,.35); outline-offset: 2px; }
+.mac-install pre { margin: 8px 0; padding: 10px 12px; border-radius: var(--r-sm); background: rgba(0,0,0,.35); border: 1px solid var(--line); overflow-x: auto; }
+.mac-install pre code { background: none; padding: 0; word-break: normal; white-space: pre; }
+.mac-install code.hash { font-size: 12px; }
+.mac-install li, .mac-install pre { min-width: 0; max-width: 100%; }
+.mac-install .modal-body, .mac-install { overflow-wrap: anywhere; }

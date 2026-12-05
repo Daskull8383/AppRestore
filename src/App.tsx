@@ -8,19 +8,21 @@ import { Showcase } from './sections/Showcase';
 import { Download } from './sections/Download';
 import { Changelog } from './sections/Changelog';
 import { InstallGuide } from './sections/InstallGuide';
+import { MacInstall } from './sections/MacInstall';
 import { Security, Faq, FinalCta, Footer, PrivacyDoc, TermsDoc } from './sections/Rest';
 import { useReleases } from './lib/releases';
 import { useParallax } from './lib/parallax';
 
-type Doc = 'install' | 'privacy' | 'terms' | null;
+type Doc = 'install' | 'mac-install' | 'privacy' | 'terms' | null;
 const titles: Record<Exclude<Doc, null>, string> = {
   install: 'Инструкция по установке',
+  'mac-install': 'Как открыть APP RESTORE на Mac',
   privacy: 'Политика конфиденциальности',
   terms: 'Условия использования',
 };
 const docFromHash = (): Doc => {
   const h = location.hash.slice(1);
-  return h === 'install' || h === 'privacy' || h === 'terms' ? h : null;
+  return h === 'install' || h === 'mac-install' || h === 'privacy' || h === 'terms' ? h : null;
 };
 
 export default function App() {
@@ -57,7 +59,7 @@ export default function App() {
         <Features />
         <HowItWorks />
         <Showcase />
-        <Download state={releases} onInstall={() => open('install')} />
+        <Download state={releases} onInstall={() => open('install')} onMacDownload={() => open('mac-install')} />
         <Changelog state={releases} />
         <Security />
         <Faq />
@@ -66,6 +68,7 @@ export default function App() {
       <Footer latest={latest} onDoc={open} />
       <Modal open={doc !== null} onClose={close} title={doc ? titles[doc] : ''}>
         {doc === 'install' && <InstallGuide latest={latest} />}
+        {doc === 'mac-install' && <MacInstall fileUrl={latest?.assets.mac?.url} fileName={latest?.assets.mac?.name} sha256={latest?.assets.mac?.sha256} />}
         {doc === 'privacy' && <PrivacyDoc />}
         {doc === 'terms' && <TermsDoc />}
       </Modal>

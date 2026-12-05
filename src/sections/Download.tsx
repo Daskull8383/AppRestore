@@ -7,7 +7,7 @@ import { detectPlatform, formatDate, formatSize, type Release, type ReleaseState
 const TBA = 'Будет объявлено';
 const ICONS: Record<string, typeof Laptop> = { mac: Laptop, windows: Monitor };
 
-export function Download({ state, onInstall }: { state: ReleaseState; onInstall: () => void }) {
+export function Download({ state, onInstall, onMacDownload }: { state: ReleaseState; onInstall: () => void; onMacDownload: () => void }) {
   const latest = state.status === 'ready' ? state.data.latest : null;
   const loading = state.status === 'loading';
   const visitor = useMemo(detectPlatform, []);
@@ -63,7 +63,8 @@ export function Download({ state, onInstall }: { state: ReleaseState; onInstall:
                 const Icon = ICONS[p.id] ?? ArrowDownToLine;
                 const cls = `btn btn-lg dl-main ${i === 0 ? 'btn-primary' : 'btn-ghost'}`;
                 return a ? (
-                  <a key={p.id} className={cls} href={a.url} rel="noopener">
+                  // The download itself proceeds via href; on Mac the Gatekeeper walkthrough opens at the same time.
+                  <a key={p.id} className={cls} href={a.url} rel="noopener" onClick={p.id === 'mac' ? onMacDownload : undefined}>
                     <Icon size={18} aria-hidden /> Скачать для {p.label}
                     <span className="btn-note">{[a.name, formatSize(a.sizeBytes)].filter(Boolean).join(' · ')}</span>
                   </a>
