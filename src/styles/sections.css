@@ -190,9 +190,9 @@
 .tab.on { background: var(--text); color: #000; }
 .showcase-stage { position: relative; width: 100%; display: grid; justify-items: center; overflow-x: clip; overflow-clip-margin: 0; }
 .showcase-glow { position: absolute; top: 10%; left: 50%; width: 700px; max-width: 100%; height: 520px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(var(--accent-a), .22), transparent); pointer-events: none; }
-.sc-track { position: relative; width: min(1180px, 100%); aspect-ratio: 1180 / 640; margin-top: 8px; touch-action: pan-y; user-select: none; }
+.sc-track { position: relative; width: 100%; aspect-ratio: 1280 / 800; margin-top: 8px; touch-action: pan-y; user-select: none; }
 .sc-slide {
-  position: absolute; left: 50%; top: 50%; width: 64%; padding: 0; border: 0; background: none;
+  position: absolute; left: 50%; top: 50%; width: 86%; padding: 0; border: 0; background: none;
   transform: translate(-50%, -50%) translateX(var(--x)) scale(var(--s));
   opacity: var(--op);
   transition: transform .8s var(--ease), opacity .6s var(--ease);
@@ -219,8 +219,8 @@
 .sc-dots i { width: 6px; height: 6px; border-radius: 99px; background: var(--line-hi); transition: width .4s var(--ease), background .3s; }
 .sc-dots i.on { width: 22px; background: var(--accent); }
 @media (max-width: 700px) {
-  .sc-track { aspect-ratio: 1 / .64; }
-  .sc-slide { width: 86%; }
+  .sc-track { aspect-ratio: 1 / .72; }
+  .sc-slide { width: 100%; }
   .sc-arrow { display: none; }
 }
 .showcase-caption { text-align: center; max-width: 560px; color: var(--text-2); font-size: 15.5px; margin-top: 8px; min-height: 3.2em; }

@@ -23,8 +23,8 @@ const offsetOf = (i: number, active: number) => {
 const look = (o: number) => {
   const a = Math.abs(o);
   return {
-    ['--x' as any]: `${o * 58}%`,
-    ['--s' as any]: a === 0 ? 1 : a === 1 ? 0.6 : 0.4,
+    ['--x' as any]: `${o * 62}%`,
+    ['--s' as any]: a === 0 ? 1 : a === 1 ? 0.5 : 0.35,
     ['--op' as any]: a === 0 ? 1 : a === 1 ? 0.42 : 0,
     zIndex: 10 - a,
   };
@@ -104,7 +104,7 @@ export function Showcase() {
                     <img
                       src={`${BASE}assets/macbook/carousel-${t.id}-1600.webp`}
                       srcSet={`${BASE}assets/macbook/carousel-${t.id}-900.webp 900w, ${BASE}assets/macbook/carousel-${t.id}-1600.webp 1600w`}
-                      sizes="(max-width: 700px) 86vw, 760px"
+                      sizes="(max-width: 700px) 100vw, 1100px"
                       width={1600}
                       height={1088}
                       loading="lazy"
