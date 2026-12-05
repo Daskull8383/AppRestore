@@ -1,11 +1,14 @@
 /* ───────── Header ───────── */
-.header { position: fixed; inset: 0 0 auto; z-index: 100; padding-top: env(safe-area-inset-top); transition: background .4s, border-color .4s, backdrop-filter .4s; border-bottom: 1px solid transparent; }
+.header { position: fixed; inset: 0 0 auto; z-index: 100; padding-top: env(safe-area-inset-top); transition: background .4s, border-color .4s; border-bottom: 1px solid transparent; }
 .header.scrolled, .header.open {
   background: rgba(10, 5, 7, 0.78);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom-color: var(--line);
 }
+/* Open menu: a backdrop-filter would make the header the containing block of the fixed
+   menu (Safari/iOS), so the menu stopped covering the page. Solid header instead. */
+.header.open { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
 .header-bar { height: var(--header-h); display: flex; align-items: center; gap: 24px; transition: height .4s var(--ease); }
 .header.scrolled .header-bar { height: 56px; }
 .header-logo { flex: none; transition: opacity .2s; }
@@ -19,9 +22,10 @@
 .header-nav a.active { color: var(--text); background: rgba(255,255,255,.08); }
 .burger { display: none; margin-left: auto; }
 .mobile-menu {
-  position: fixed; inset: calc(var(--header-h) + env(safe-area-inset-top)) 0 0; z-index: -1;
+  position: fixed; top: calc(var(--header-h) + env(safe-area-inset-top)); left: 0; right: 0;
+  height: calc(100dvh - var(--header-h) - env(safe-area-inset-top)); overflow-y: auto; z-index: -1;
   display: flex; flex-direction: column; gap: 28px; padding: 28px clamp(20px, 6vw, 40px) calc(32px + env(safe-area-inset-bottom));
-  background: rgba(10, 5, 7, .98);
+  background: var(--bg);
   opacity: 0; visibility: hidden; transition: opacity .35s var(--ease), visibility .35s;
 }
 .header.open .mobile-menu { opacity: 1; visibility: visible; }
