@@ -1,0 +1,17 @@
+import raw from '../../config/app-config.json';
+
+export interface AppConfig {
+  app: { name: string; tagline: string; description: string; iconPath: string };
+  repository: { owner: string; name: string };
+  releaseSource: { mode: 'github' | 'manual'; assetPattern: string; includePrereleases: boolean };
+  compatibility: { minimumIOS: string | null; devices: string[] };
+  links: { fallbackDownloadUrl: string | null; contactEmail: string | null; telegram: string | null };
+}
+
+export const config = raw as unknown as AppConfig;
+
+export const repoUrl = `https://github.com/${config.repository.owner}/${config.repository.name}`;
+export const releasesUrl = `${repoUrl}/releases`;
+
+/** Resolve a path inside /public against Vite's base (GitHub Pages sub-path). */
+export const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;

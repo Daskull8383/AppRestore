@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+.env
+.env.*
+# IPA и другие сборки публикуются только как assets GitHub Releases
+*.ipa
+*.apk
+*.dmg
+*.exe

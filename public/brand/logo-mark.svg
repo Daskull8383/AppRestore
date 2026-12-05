@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40" role="img" aria-label="AppRestore">
+  <!-- Временный знак AppRestore: стеклянная капсула с «жидкой» волной. Замените файл, чтобы поменять логотип. -->
+  <defs>
+    <linearGradient id="ar-spectrum" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#3b6bff"/>
+      <stop offset=".22" stop-color="#8a5cff"/>
+      <stop offset=".42" stop-color="#ff3b6b"/>
+      <stop offset=".58" stop-color="#ff9a1f"/>
+      <stop offset=".72" stop-color="#ffe14d"/>
+      <stop offset=".86" stop-color="#3ddc84"/>
+      <stop offset="1" stop-color="#3ad0ff"/>
+    </linearGradient>
+    <linearGradient id="ar-gloss" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset=".55" stop-color="#fff" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="ar-pill"><rect x="1" y="1" width="118" height="38" rx="19"/></clipPath>
+  </defs>
+  <g clip-path="url(#ar-pill)">
+    <rect x="0" y="0" width="120" height="40" fill="#10131a"/>
+    <rect x="0" y="0" width="120" height="40" fill="url(#ar-spectrum)" opacity=".22"/>
+    <path fill="url(#ar-spectrum)" d="M0 40V25c8-9 15-11 22-4s11 11 17 2 9-13 16-6 9 12 15 3 10-11 16-3 9 9 14 1 10-9 20-2V40z"/>
+    <path fill="#fff" opacity=".18" d="M0 40V30c9-6 16-6 23-1s12 6 19-1 13-6 19 0 12 6 19 0 12-6 19-1 13 5 21 0V40z"/>
+    <rect x="0" y="0" width="120" height="22" fill="url(#ar-gloss)"/>
+  </g>
+  <rect x="1.5" y="1.5" width="117" height="37" rx="18.5" fill="none" stroke="#fff" stroke-opacity=".35"/>
+</svg>

@@ -1,0 +1,47 @@
+// Shared helpers for the config / release scripts. Node 18+ (global fetch).
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+
+export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+export const configPath = resolve(root, 'config/app-config.json');
+export const releasesPath = resolve(root, 'public/data/releases.json');
+
+export function readConfig() {
+  return JSON.parse(readFileSync(configPath, 'utf8'));
+}
+
+const isStr = (v) => typeof v === 'string' && v.trim().length > 0;
+const isNullOrStr = (v) => v === null || isStr(v);
+const isHttps = (v) => isStr(v) && /^https:\/\/[^\s]+$/.test(v);
+
+/** Returns a list of human-readable problems; empty list = valid. */
+export function validateConfig(c) {
+  const e = [];
+  if (!c || typeof c !== 'object') return ['config is not an object'];
+  if (!isStr(c.app?.name)) e.push('app.name: обязательная строка');
+  if (!isStr(c.app?.tagline)) e.push('app.tagline: обязательная строка');
+  if (!isStr(c.app?.description)) e.push('app.description: обязательная строка');
+  if (!isStr(c.repository?.owner) || !isStr(c.repository?.name)) e.push('repository.owner/name: обязательные строки');
+  if (!['github', 'manual'].includes(c.releaseSource?.mode)) e.push('releaseSource.mode: "github" или "manual"');
+  try { new RegExp(c.releaseSource?.assetPattern ?? ''); } catch { e.push('releaseSource.assetPattern: некорректное регулярное выражение'); }
+  if (!isNullOrStr(c.compatibility?.minimumIOS)) e.push('compatibility.minimumIOS: строка или null');
+  if (!Array.isArray(c.compatibility?.devices) || !c.compatibility.devices.every(isStr)) e.push('compatibility.devices: массив строк');
+  const l = c.links ?? {};
+  if (l.fallbackDownloadUrl !== null && !isHttps(l.fallbackDownloadUrl)) e.push('links.fallbackDownloadUrl: https-ссылка или null');
+  if (!isNullOrStr(l.contactEmail)) e.push('links.contactEmail: строка или null');
+  if (l.telegram !== null && !isHttps(l.telegram)) e.push('links.telegram: https-ссылка или null');
+  if (!Array.isArray(c.manualReleases)) e.push('manualReleases: массив');
+  else c.manualReleases.forEach((r, i) => e.push(...validateRelease(r, `manualReleases[${i}]`)));
+  return e;
+}
+
+export function validateRelease(r, at = 'release') {
+  const e = [];
+  if (!isStr(r?.version)) e.push(`${at}.version: обязательная строка`);
+  if (!isNullOrStr(r?.date ?? null) || (r?.date && Number.isNaN(Date.parse(r.date)))) e.push(`${at}.date: ISO-дата или null`);
+  if (r?.ipaUrl != null && !isHttps(r.ipaUrl)) e.push(`${at}.ipaUrl: https-ссылка или null`);
+  if (r?.sizeBytes != null && !(Number.isInteger(r.sizeBytes) && r.sizeBytes > 0)) e.push(`${at}.sizeBytes: целое > 0 или null`);
+  if (r?.notes != null && !(Array.isArray(r.notes) && r.notes.every(isStr))) e.push(`${at}.notes: массив строк`);
+  return e;
+}

@@ -1,0 +1,30 @@
+{
+  "$comment": "Единый источник метаданных сайта. Сведения о релизах (версия, дата, размер, ссылка на IPA) по умолчанию берутся из GitHub Releases скриптом scripts/sync-releases.mjs. Не вписывайте сюда данные, которые не подтверждены.",
+  "app": {
+    "name": "AppRestore",
+    "tagline": "Приложения, которые вы считали потерянными",
+    "description": "AppRestore помогает находить информацию о приложениях, исчезнувших из App Store, и проверять доступные способы восстановления доступа.",
+    "iconPath": "brand/app-icon.svg"
+  },
+  "repository": {
+    "owner": "Daskull8383",
+    "name": "AppRestore"
+  },
+  "releaseSource": {
+    "$comment": "github — брать релизы из GitHub Releases репозитория выше. manual — использовать только массив manualReleases ниже.",
+    "mode": "github",
+    "assetPattern": "\\.ipa$",
+    "includePrereleases": false
+  },
+  "compatibility": {
+    "$comment": "Заполняйте только подтверждёнными данными. null / [] — на сайте показывается «Будет объявлено».",
+    "minimumIOS": null,
+    "devices": []
+  },
+  "links": {
+    "fallbackDownloadUrl": null,
+    "contactEmail": null,
+    "telegram": null
+  },
+  "manualReleases": []
+}
