@@ -343,4 +343,6 @@
 .orb-features { width: 640px; height: 640px; right: -280px; top: 25%; background: radial-gradient(circle, rgba(var(--plum-a), .28), transparent 65%); }
 .orb-security { width: 600px; height: 600px; left: -280px; top: 15%; background: radial-gradient(circle, rgba(var(--plum-a), .24), transparent 65%); }
 /* Promote only the large decorative layers that move every frame. */
-.hero-glow, .hero-grid-bg, .orb, .cta-glow, .showcase-glow, .fc-wrap, .hero-copy, .hero-stage { will-change: translate; }
+@media (hover: hover) and (pointer: fine) {
+  .hero-glow, .hero-grid-bg, .orb, .cta-glow, .showcase-glow, .fc-wrap, .hero-copy, .hero-stage { will-change: translate; }
+}

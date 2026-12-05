@@ -10,11 +10,13 @@ import { prefersReducedMotion } from './motion';
  *
  * Performance: one passive scroll listener + one rAF per frame, positions measured once
  * (and again only on resize / debounced layout change) — no layout reads while scrolling.
- * Disabled under prefers-reduced-motion; on narrow screens only hero layers move.
+ * Disabled under prefers-reduced-motion and on touch devices: iOS delivers scroll events
+ * unevenly and resizes the viewport as the toolbar hides, so layers visibly jumped there.
  */
 export function useParallax() {
   useEffect(() => {
     if (prefersReducedMotion()) return;
+    if (window.matchMedia('(hover: none), (pointer: coarse)').matches) return;
     const narrow = window.matchMedia('(max-width: 700px)');
     type Item = { el: HTMLElement; s: number; sx: number; fade: boolean; base: number; y: number; lastY: string; lastO: string };
     let items: Item[] = [];
@@ -63,6 +65,12 @@ export function useParallax() {
     const onScroll = () => (raf ||= requestAnimationFrame(frame));
 
     let t = 0;
+    let lastW = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth === lastW) return; // height-only change (browser toolbar) — keep positions
+      lastW = window.innerWidth;
+      later();
+    };
     const later = () => {
       clearTimeout(t);
       t = window.setTimeout(measure, 200);
@@ -70,7 +78,7 @@ export function useParallax() {
     const ro = new ResizeObserver(later); // e.g. accordion opened → positions below shift
     ro.observe(document.body);
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', later);
+    window.addEventListener('resize', onResize);
     narrow.addEventListener('change', measure);
     document.fonts?.ready.then(measure);
     measure();
@@ -79,7 +87,7 @@ export function useParallax() {
       clearTimeout(t);
       ro.disconnect();
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', later);
+      window.removeEventListener('resize', onResize);
       narrow.removeEventListener('change', measure);
       items.forEach((it) => {
         it.el.style.translate = '';
