@@ -1,19 +1,3 @@
-/* ───────── Desktop window frame around real screenshots ───────── */
-.mac {
-  position: relative; border-radius: 14px; overflow: hidden;
-  background: #120a0e;
-  box-shadow:
-    0 0 0 1px rgba(255, 228, 205, .12),
-    0 0 0 6px rgba(0, 0, 0, .35),
-    0 40px 100px -30px rgba(0, 0, 0, .95),
-    0 30px 90px -40px rgba(var(--plum-a), .8);
-}
-.mac-bar { height: 26px; display: flex; align-items: center; gap: 7px; padding: 0 12px; background: linear-gradient(180deg, #24151c, #1a0f15); border-bottom: 1px solid rgba(255, 228, 205, .06); }
-.mac-bar i { width: 10px; height: 10px; border-radius: 50%; background: #ff5f57; }
-.mac-bar i:nth-child(2) { background: #febc2e; }
-.mac-bar i:nth-child(3) { background: #28c840; }
-.mac-shot { display: block; width: 100%; height: auto; aspect-ratio: 1440 / 900; background: #140a10; }
-
 /* ───────── iPhone (connected-state illustration) ───────── */
 .phone { --pw: 124px; width: var(--pw); }
 .phone-body {

@@ -1,9 +1,7 @@
-// Визуальные макеты: окно приложения на компьютере (настоящие скриншоты интерфейса
-// на демо-данных из public/assets/screens) и iPhone в состоянии «подключён».
-// Чтобы заменить скриншот — положите файл с тем же именем в public/assets/screens/.
+// Скриншоты интерфейса (демо-данные, public/assets/screens — исходники для рендеров MacBook
+// в public/assets/macbook, см. scripts/render-macbook.py) и iPhone в состоянии «подключён».
 import { Check, Wifi } from 'lucide-react';
 import { demoApps, type DemoApp } from '../lib/content';
-import { asset } from '../lib/config';
 
 export type ScreenId = 'overview' | 'store' | 'purchases' | 'archive' | 'devices';
 
@@ -14,27 +12,6 @@ export const SCREENS: Record<ScreenId, { file: string; alt: string }> = {
   archive: { file: 'assets/screens/archive.jpg', alt: 'Раздел «Архив IPA»: список IPA с проверкой целостности' },
   devices: { file: 'assets/screens/devices.jpg', alt: 'Раздел «Подключение»: iPhone подключён по USB, сведения об устройстве' },
 };
-
-export function MacWindow({ screen, eager = false, className = '' }: { screen: ScreenId; eager?: boolean; className?: string }) {
-  const s = SCREENS[screen];
-  return (
-    <div className={`mac ${className}`}>
-      <div className="mac-bar" aria-hidden>
-        <i /> <i /> <i />
-      </div>
-      <img
-        className="mac-shot"
-        src={asset(s.file)}
-        alt={s.alt}
-        width={1440}
-        height={900}
-        loading={eager ? 'eager' : 'lazy'}
-        decoding="async"
-        {...(eager ? { fetchpriority: 'high' } : {})}
-      />
-    </div>
-  );
-}
 
 /** iPhone showing the connected state — illustration, not an app screen. */
 export function PhoneConnected() {
