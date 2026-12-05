@@ -136,11 +136,29 @@ export const faq: { q: string; a: string[] }[] = [
   },
 ];
 
-/** Вымышленные приложения для демонстрационных макетов — не реальные продукты. */
-export const demoApps = [
+/**
+ * Приложения для демонстрационных макетов.
+ * Реальные названия (ВКонтакте, MAX, СберБанк) показаны только в списке главного экрана —
+ * без логотипов (цветная плашка с буквой) и без утверждений о версиях/датах.
+ * Подробные экраны (карточка, история, восстановление) используют вымышленные приложения.
+ */
+export interface DemoApp {
+  name: string;
+  dev: string;
+  hue: number;
+  status: string;
+  tone: 'ok' | 'warn' | 'bad';
+  letter?: string;
+  bg?: string;
+}
+export const demoApps: DemoApp[] = [
+  { name: 'ВКонтакте', dev: 'VK', hue: 214, letter: 'VK', bg: 'linear-gradient(145deg, #2787f5, #0059d6)', status: 'В истории покупок', tone: 'ok' },
+  { name: 'MAX', dev: 'VK', hue: 265, letter: 'M', bg: 'linear-gradient(145deg, #7b5cff, #2d6bff 55%, #19c6ff)', status: 'Совместимо', tone: 'ok' },
+  { name: 'СберБанк Онлайн', dev: 'Сбербанк', hue: 140, letter: 'С', bg: 'linear-gradient(145deg, #42e07c, #10a94a)', status: 'Нет в App Store', tone: 'bad' },
   { name: 'Pixel Atlas', dev: 'Northlight Studio', hue: 210, status: 'В истории покупок', tone: 'ok' },
   { name: 'Echo Radio', dev: 'Small Wave', hue: 330, status: 'Снято с продажи', tone: 'warn' },
   { name: 'Tiny Racer', dev: 'Bitforge', hue: 28, status: 'Только iOS 10', tone: 'bad' },
-  { name: 'Nordic Notes', dev: 'Fjord Apps', hue: 160, status: 'Другой регион', tone: 'warn' },
   { name: 'Lumen Cam', dev: 'Halo Labs', hue: 265, status: 'В истории покупок', tone: 'ok' },
-] as const;
+];
+/** Вымышленное приложение для подробных экранов (карточка, восстановление). */
+export const demoDetailApp = demoApps.find((a) => a.name === 'Pixel Atlas')!;

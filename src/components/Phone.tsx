@@ -3,7 +3,7 @@
 // положите PNG в public/assets/screens/<id>.png и укажите его в SCREEN_IMAGES.
 import type { ReactNode } from 'react';
 import { Search, ChevronLeft, Check, AlertTriangle, Info, Smartphone, Clock, Download, ShieldCheck, Home, Grid3x3, Settings } from 'lucide-react';
-import { demoApps } from '../lib/content';
+import { demoApps, demoDetailApp, type DemoApp } from '../lib/content';
 import { asset } from '../lib/config';
 
 export type ScreenId = 'home' | 'catalog' | 'app' | 'info' | 'restore';
@@ -39,19 +39,24 @@ function StatusBar() {
   );
 }
 
-const AppIcon = ({ hue, letter, size = 34 }: { hue: number; letter: string; size?: number }) => (
-  <span
-    className="ui-icon"
-    style={{
-      width: size,
-      height: size,
-      background: `linear-gradient(145deg, hsl(${hue} 85% 62%), hsl(${(hue + 40) % 360} 75% 42%))`,
-    }}
-    aria-hidden
-  >
-    {letter}
-  </span>
-);
+const AppIcon = ({ app, hue, size = 34 }: { app: DemoApp; hue?: number; size?: number }) => {
+  const h = hue ?? app.hue;
+  const letter = app.letter ?? app.name[0];
+  return (
+    <span
+      className="ui-icon"
+      style={{
+        width: size,
+        height: size,
+        fontSize: letter.length > 1 ? size * 0.36 : size * 0.44,
+        background: hue === undefined && app.bg ? app.bg : `linear-gradient(145deg, hsl(${h} 85% 62%), hsl(${(h + 40) % 360} 75% 42%))`,
+      }}
+      aria-hidden
+    >
+      {letter}
+    </span>
+  );
+};
 
 const Chip = ({ tone, children }: { tone: string; children: ReactNode }) => <span className={`ui-chip ${tone}`}>{children}</span>;
 
@@ -80,7 +85,7 @@ function Screen({ id }: { id: ScreenId }) {
           <div className="ui-list">
             {demoApps.slice(0, 4).map((a) => (
               <div className="ui-row" key={a.name}>
-                <AppIcon hue={a.hue} letter={a.name[0]} />
+                <AppIcon app={a} />
                 <div className="ui-row-t">
                   <b>{a.name}</b>
                   <small>{a.dev}</small>
@@ -102,9 +107,9 @@ function Screen({ id }: { id: ScreenId }) {
             <span>Утилиты</span>
           </div>
           <div className="ui-grid">
-            {[...demoApps, demoApps[0]].map((a, i) => (
+            {demoApps.slice(0, 6).map((a, i) => (
               <div className="ui-tile" key={i}>
-                <AppIcon hue={(a.hue + i * 23) % 360} letter={a.name[0]} size={40} />
+                <AppIcon app={a} size={40} />
                 <b>{a.name}</b>
                 <small>{a.status}</small>
               </div>
@@ -114,14 +119,14 @@ function Screen({ id }: { id: ScreenId }) {
         </div>
       );
     case 'app': {
-      const a = demoApps[0];
+      const a = demoDetailApp;
       return (
         <div className="ui" aria-hidden>
           <p className="ui-back">
             <ChevronLeft size={14} /> Поиск
           </p>
           <div className="ui-hero">
-            <AppIcon hue={a.hue} letter={a.name[0]} size={62} />
+            <AppIcon app={a} size={62} />
             <div>
               <h4 className="ui-h sm">{a.name}</h4>
               <small>{a.dev}</small>
