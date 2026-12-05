@@ -24,8 +24,13 @@ export function validateConfig(c) {
   if (!isStr(c.app?.description)) e.push('app.description: обязательная строка');
   if (!isStr(c.repository?.owner) || !isStr(c.repository?.name)) e.push('repository.owner/name: обязательные строки');
   if (!['github', 'manual'].includes(c.releaseSource?.mode)) e.push('releaseSource.mode: "github" или "manual"');
-  try { new RegExp(c.releaseSource?.assetPattern ?? ''); } catch { e.push('releaseSource.assetPattern: некорректное регулярное выражение'); }
-  if (!isNullOrStr(c.compatibility?.minimumIOS)) e.push('compatibility.minimumIOS: строка или null');
+  const pl = c.releaseSource?.platforms;
+  if (!Array.isArray(pl) || !pl.length) e.push('releaseSource.platforms: непустой массив');
+  else pl.forEach((x, i) => {
+    if (!isStr(x?.id) || !isStr(x?.label)) e.push(`releaseSource.platforms[${i}]: id и label обязательны`);
+    try { new RegExp(x?.pattern ?? ''); } catch { e.push(`releaseSource.platforms[${i}].pattern: некорректное регулярное выражение`); }
+  });
+  for (const k of ['macOS', 'windows', 'iOS']) if (!isNullOrStr(c.compatibility?.[k] ?? null)) e.push(`compatibility.${k}: строка или null`);
   if (!Array.isArray(c.compatibility?.devices) || !c.compatibility.devices.every(isStr)) e.push('compatibility.devices: массив строк');
   if (c.pricing) {
     if (!['free', 'paid'].includes(c.pricing.download)) e.push('pricing.download: "free" или "paid"');
@@ -45,8 +50,11 @@ export function validateRelease(r, at = 'release') {
   const e = [];
   if (!isStr(r?.version)) e.push(`${at}.version: обязательная строка`);
   if (!isNullOrStr(r?.date ?? null) || (r?.date && Number.isNaN(Date.parse(r.date)))) e.push(`${at}.date: ISO-дата или null`);
-  if (r?.ipaUrl != null && !isHttps(r.ipaUrl)) e.push(`${at}.ipaUrl: https-ссылка или null`);
-  if (r?.sizeBytes != null && !(Number.isInteger(r.sizeBytes) && r.sizeBytes > 0)) e.push(`${at}.sizeBytes: целое > 0 или null`);
+  if (r?.assets != null && typeof r.assets !== 'object') e.push(`${at}.assets: объект { платформа: файл }`);
+  for (const [k, a] of Object.entries(r?.assets ?? {})) {
+    if (!isHttps(a?.url)) e.push(`${at}.assets.${k}.url: https-ссылка`);
+    if (a?.sizeBytes != null && !(Number.isInteger(a.sizeBytes) && a.sizeBytes > 0)) e.push(`${at}.assets.${k}.sizeBytes: целое > 0 или null`);
+  }
   if (r?.notes != null && !(Array.isArray(r.notes) && r.notes.every(isStr))) e.push(`${at}.notes: массив строк`);
   return e;
 }

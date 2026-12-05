@@ -1,16 +1,25 @@
-import { ArrowDownToLine, BookOpen, ExternalLink, AlertCircle, Clock, Link2 } from 'lucide-react';
+import { useMemo } from 'react';
+import { ArrowDownToLine, BookOpen, ExternalLink, AlertCircle, Clock, Link2, Laptop, Monitor } from 'lucide-react';
 import { Reveal, SectionHead } from '../components/ui';
 import { asset, config, pricingNote, releasesUrl } from '../lib/config';
-import { formatDate, formatSize, type Release, type ReleaseState } from '../lib/releases';
+import { detectPlatform, formatDate, formatSize, type Release, type ReleaseState } from '../lib/releases';
 
 const TBA = 'Будет объявлено';
+const ICONS: Record<string, typeof Laptop> = { mac: Laptop, windows: Monitor };
 
 export function Download({ state, onInstall }: { state: ReleaseState; onInstall: () => void }) {
   const latest = state.status === 'ready' ? state.data.latest : null;
-  const hasIpa = !!latest?.ipaUrl;
+  const loading = state.status === 'loading';
+  const visitor = useMemo(detectPlatform, []);
+  // Visitor's own OS first; the other stays visible.
+  const platforms = useMemo(() => {
+    const list = [...config.releaseSource.platforms];
+    return list.sort((a, b) => (b.id === visitor ? 1 : 0) - (a.id === visitor ? 1 : 0));
+  }, [visitor]);
+  const anyAsset = !!latest && Object.keys(latest.assets).length > 0;
   const fallback = config.links.fallbackDownloadUrl;
-  const minIOS = latest?.minimumIOS ?? config.compatibility.minimumIOS;
-  const devices = config.compatibility.devices;
+  const c = config.compatibility;
+  const price = config.pricing;
 
   return (
     <section id="download" className="section download-section" aria-labelledby="download-title">
@@ -18,12 +27,11 @@ export function Download({ state, onInstall }: { state: ReleaseState; onInstall:
         <SectionHead
           center
           eyebrow="Скачать"
-          title={<span id="download-title">AppRestore для iPhone</span>}
-          lead="Файл публикуется как вложение к релизу на GitHub. Кнопка ведёт прямо на него — без посредников и страниц-заглушек."
+          title={<span id="download-title">AppRestore для Mac и Windows</span>}
+          lead="Установщики публикуются как файлы релиза на GitHub. Кнопки ведут прямо на них, без посредников и страниц-заглушек."
         />
 
-        <Reveal className={`dl-card ${hasIpa ? 'live' : ''}`}>
-          <div className="dl-border" aria-hidden />
+        <Reveal className={`dl-card ${anyAsset ? 'live' : ''}`}>
           <div className="dl-inner">
             <div className="dl-top">
               <img className="dl-icon" src={asset(config.app.iconPath)} alt="" width={84} height={84} />
@@ -35,67 +43,84 @@ export function Download({ state, onInstall }: { state: ReleaseState; onInstall:
             </div>
 
             <dl className="dl-meta">
-              <Meta k="Версия" v={state.status === 'loading' ? null : latest?.version ?? TBA} loading={state.status === 'loading'} />
-              {latest?.build && <Meta k="Сборка" v={latest.build} />}
-              <Meta k="Размер IPA" v={state.status === 'loading' ? null : formatSize(latest?.sizeBytes ?? null) ?? TBA} loading={state.status === 'loading'} />
-              <Meta k="Дата релиза" v={state.status === 'loading' ? null : formatDate(latest?.date ?? null) ?? TBA} loading={state.status === 'loading'} />
-              <Meta k="Минимальная iOS" v={minIOS ? `iOS ${minIOS.replace(/^ios\s*/i, '')}` : TBA} />
-              <Meta k="Устройства" v={devices.length ? devices.join(', ') : TBA} />
-              {config.pricing && (
-                <Meta
-                  k="Цена"
-                  v={[config.pricing.download === 'free' ? 'Бесплатно' : 'Платно', config.pricing.inAppPurchase ? `лицензия в приложении${config.pricing.licensePrice ? ` (${config.pricing.licensePrice})` : ''}` : null].filter(Boolean).join(', ')}
-                />
-              )}
+              <Meta k="Версия" v={loading ? null : latest?.version ?? TBA} loading={loading} />
+              <Meta k="Дата релиза" v={loading ? null : formatDate(latest?.date ?? null) ?? TBA} loading={loading} />
+              {latest?.build ? <Meta k="Сборка" v={latest.build} /> : <Meta k="Цена" v={priceText()} />}
+              <Meta k="macOS" v={c.macOS ?? TBA} />
+              <Meta k="Windows" v={c.windows ?? TBA} />
+              <Meta k="Работает с" v={c.devices.length ? c.devices.join(', ') : TBA} />
             </dl>
 
+            {visitor === 'mobile' && (
+              <p className="dl-msg soft" role="note">
+                <Laptop size={16} aria-hidden /> <span>AppRestore — программа для компьютера. Откройте эту страницу на Mac или PC, чтобы скачать установщик; iPhone подключается к компьютеру по кабелю или Wi-Fi.</span>
+              </p>
+            )}
+
             <div className="dl-actions">
-              {hasIpa ? (
-                <a className="btn btn-primary btn-lg dl-main" href={latest!.ipaUrl!} download={latest!.ipaName ?? undefined} rel="noopener">
-                  <ArrowDownToLine size={18} aria-hidden /> Скачать AppRestore
-                  <span className="btn-note">{[latest!.ipaName, formatSize(latest!.sizeBytes)].filter(Boolean).join(' · ')}</span>
-                </a>
-              ) : (
-                <button className="btn btn-primary btn-lg dl-main" disabled aria-describedby="dl-why">
-                  <ArrowDownToLine size={18} aria-hidden /> Скачать AppRestore
-                </button>
-              )}
-              <button className="btn btn-ghost btn-lg" onClick={onInstall}>
-                <BookOpen size={18} aria-hidden /> Инструкция по установке
+              {platforms.map((p, i) => {
+                const a = latest?.assets[p.id];
+                const Icon = ICONS[p.id] ?? ArrowDownToLine;
+                const cls = `btn btn-lg dl-main ${i === 0 ? 'btn-primary' : 'btn-ghost'}`;
+                return a ? (
+                  <a key={p.id} className={cls} href={a.url} rel="noopener">
+                    <Icon size={18} aria-hidden /> Скачать для {p.label}
+                    <span className="btn-note">{[a.name, formatSize(a.sizeBytes)].filter(Boolean).join(' · ')}</span>
+                  </a>
+                ) : (
+                  <button key={p.id} className={cls} disabled aria-describedby="dl-why">
+                    <Icon size={18} aria-hidden /> {p.label} — {loading ? 'проверяем…' : 'скоро'}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="dl-actions secondary">
+              <button className="btn btn-ghost" onClick={onInstall}>
+                <BookOpen size={17} aria-hidden /> Инструкция по установке
               </button>
               {fallback && (
-                <a className="btn btn-ghost btn-lg" href={fallback} rel="noopener" target="_blank">
-                  <Link2 size={18} aria-hidden /> Альтернативная загрузка
+                <a className="btn btn-ghost" href={fallback} rel="noopener" target="_blank">
+                  <Link2 size={17} aria-hidden /> Альтернативная загрузка
                 </a>
               )}
             </div>
 
             <Explain state={state} release={latest} />
 
-            {latest?.sha256 && (
-              <p className="dl-hash">
-                SHA-256: <code>{latest.sha256}</code>
-              </p>
+            {latest && Object.entries(latest.assets).some(([, a]) => a?.sha256) && (
+              <div className="dl-hash">
+                {platforms.map((p) => {
+                  const a = latest.assets[p.id];
+                  return a?.sha256 ? (
+                    <p key={p.id}>
+                      SHA-256 ({p.label}): <code>{a.sha256}</code>
+                    </p>
+                  ) : null;
+                })}
+              </div>
             )}
 
             <div className="dl-foot">
-              {latest?.releaseUrl ? (
-                <a href={latest.releaseUrl} target="_blank" rel="noopener" className="link">
-                  Страница релиза {latest.tag ?? latest.version} <ExternalLink size={14} aria-hidden />
-                </a>
-              ) : (
-                <a href={releasesUrl} target="_blank" rel="noopener" className="link">
-                  Все релизы на GitHub <ExternalLink size={14} aria-hidden />
-                </a>
-              )}
+              <a href={latest?.releaseUrl ?? releasesUrl} target="_blank" rel="noopener" className="link">
+                {latest?.releaseUrl ? `Страница релиза ${latest.tag ?? latest.version}` : 'Все релизы на GitHub'} <ExternalLink size={14} aria-hidden />
+              </a>
               {pricingNote() && <span className="dl-price">{pricingNote()}.</span>}
-              <span>Установка IPA требует подписи — см. инструкцию. Загрузка файла не означает автоматическую установку.</span>
+              {price?.inAppPurchase && <span>На сайте оплата не принимается — только в приложении.</span>}
             </div>
           </div>
         </Reveal>
       </div>
     </section>
   );
+}
+
+function priceText() {
+  const p = config.pricing;
+  if (!p) return TBA;
+  return [p.download === 'free' ? 'Бесплатно' : 'Платно', p.inAppPurchase ? `лицензия ${p.licensePrice ?? ''} в приложении`.replace('  ', ' ') : null]
+    .filter(Boolean)
+    .join(', ');
 }
 
 function Meta({ k, v, loading }: { k: string; v: string | null; loading?: boolean }) {
@@ -110,7 +135,7 @@ function Meta({ k, v, loading }: { k: string; v: string | null; loading?: boolea
 function Status({ state, release }: { state: ReleaseState; release: Release | null }) {
   if (state.status === 'loading') return <span className="status">Проверяем релизы…</span>;
   if (state.status === 'error') return <span className="status bad">Нет данных</span>;
-  if (release?.ipaUrl) return <span className="status ok"><span className="dot" aria-hidden /> Доступно</span>;
+  if (release && Object.keys(release.assets).length) return <span className="status ok"><span className="dot" aria-hidden /> Доступно</span>;
   return <span className="status wait"><Clock size={13} aria-hidden /> Скоро</span>;
 }
 
@@ -126,13 +151,17 @@ function Explain({ state, release }: { state: ReleaseState; release: Release | n
   if (!release)
     return (
       <p className="dl-msg" id="dl-why" role="status">
-        <Clock size={16} aria-hidden /> <span><b>Файл пока не опубликован.</b> Кнопка станет активной, как только первый релиз с IPA появится в GitHub Releases.</span>
+        <Clock size={16} aria-hidden /> <span><b>Установщики пока не опубликованы.</b> Кнопки станут активными, как только релиз с файлами для Mac и Windows появится в GitHub Releases.</span>
       </p>
     );
-  if (!release.ipaUrl)
+  const missing = config.releaseSource.platforms.filter((p) => !release.assets[p.id]);
+  if (missing.length)
     return (
       <p className="dl-msg" id="dl-why" role="status">
-        <AlertCircle size={16} aria-hidden /> <span>Релиз {release.version} опубликован, но IPA-файл к нему ещё не прикреплён.</span>
+        <AlertCircle size={16} aria-hidden />{' '}
+        <span>
+          В релизе {release.version} пока нет установщика для {missing.map((p) => p.label).join(' и ')}.
+        </span>
       </p>
     );
   return null;

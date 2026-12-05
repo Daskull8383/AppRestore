@@ -1,48 +1,48 @@
 # Публикация новой версии AppRestore
 
-Сайт работает на **GitHub Pages**, а IPA-файлы публикуются только как **assets GitHub Releases**.
-IPA никогда не коммитится в репозиторий: `.gitignore` его исключает, а workflow и `scripts/postbuild.mjs`
-останавливают сборку, если IPA попал в git или в `dist/`.
+Сайт работает на **GitHub Pages**, а установщики публикуются только как **assets GitHub Releases**:
+macOS — `.dmg`, Windows — `.exe`. Бинарники никогда не коммитятся: `.gitignore` их исключает, а workflow
+и `scripts/postbuild.mjs` останавливают сборку, если `.dmg`/`.exe`/`.ipa` попал в git или в `dist/`.
 
-## 1. Создать релиз с IPA
+Скачивание бесплатное; лицензия (990 ₽) покупается внутри приложения — сайт ничего не продаёт.
+
+## 1. Создать релиз
 
 Через веб-интерфейс: **Releases → Draft a new release**.
 
 1. **Tag:** `v1.0.0` (префикс `v` убирается автоматически, на сайте будет `1.0.0`).
 2. **Title:** например `AppRestore 1.0.0`.
 3. **Описание:** список изменений. Каждая строка `- …` становится пунктом в «Истории версий».
-   Необязательные служебные строки (на сайте как пункты не показываются):
-   ```
-   Build: 42
-   Minimum iOS: 15.0
-   ```
-4. Перетащите настоящий файл `AppRestore.ipa` в блок **Attach binaries**.
-5. Нажмите **Publish release**. Черновики (draft) и пре-релизы на сайте не показываются,
-   если в конфиге не задано `includePrereleases: true`.
+   Необязательная служебная строка `Build: 42` как пункт не показывается.
+4. Перетащите в **Attach binaries** настоящие файлы:
+   - macOS: `AppRestore_1.0.0_aarch64.dmg` (любое имя, оканчивающееся на `.dmg`);
+   - Windows: `AppRestore_1.0.0_x64-setup.exe` (любое имя на `.exe`).
+   Можно опубликовать только одну платформу — кнопка второй останется неактивной с подписью
+   «Файл пока не опубликован».
+5. **Publish release.** Черновики и пре-релизы не показываются, если не задано `includePrereleases: true`.
 
-Или из терминала:
+Из терминала:
 
 ```bash
-gh release create v1.0.0 ./AppRestore.ipa --title "AppRestore 1.0.0" --notes-file NOTES.md
+gh release create v1.0.0 ./AppRestore_1.0.0_aarch64.dmg ./AppRestore_1.0.0_x64-setup.exe --title "AppRestore 1.0.0" --notes-file NOTES.md
 ```
 
 ## 2. Что происходит дальше (автоматически)
 
-Workflow `.github/workflows/pages.yml` срабатывает на событие `release: published/edited/deleted`:
+Workflow `.github/workflows/pages.yml` срабатывает на `release: published/edited/deleted`:
 
 1. проверяет `config/app-config.json`;
-2. `scripts/sync-releases.mjs` читает публичный GitHub API, находит у каждого релиза asset по маске
-   `assetPattern` (`\.ipa$`), берёт его прямую ссылку `browser_download_url`, размер, дату и SHA-256
-   (GitHub считает её сам), и проверяет ссылку HEAD-запросом (`VERIFY_ASSETS=1`);
+2. `scripts/sync-releases.mjs` читает публичный GitHub API и для каждой платформы из
+   `releaseSource.platforms` ищет asset по маске (`\.dmg$`, `\.exe$`): прямая ссылка, размер,
+   SHA-256 (считает сам GitHub), проверка ссылки HEAD-запросом (`VERIFY_ASSETS=1`);
 3. записывает `public/data/releases.json`, собирает сайт и публикует его в Pages.
 
-Кнопка «Скачать AppRestore» становится активной, только если у последнего релиза есть IPA-asset.
+Посетитель видит первой кнопку своей ОС (macOS или Windows), вторую — рядом.
 
 ## 3. Проверить
 
-- Actions → последний запуск «Build & deploy site» — зелёный, в логе есть `проверка https://github.com/.../AppRestore.ipa: OK`.
-- На сайте в разделе «Скачать» указаны новая версия, размер и дата; кнопка ведёт на
-  `https://github.com/<owner>/AppRestore/releases/download/v1.0.0/AppRestore.ipa`.
+- Actions → последний запуск «Build & deploy site» — зелёный, в логе `проверка https://github.com/…/….dmg: OK`.
+- В разделе «Скачать» новая версия, размер, дата и SHA-256 у каждой платформы.
 
 ## Что редактировать вручную
 
@@ -50,21 +50,19 @@ Workflow `.github/workflows/pages.yml` срабатывает на событи�
 
 | Поле | Что это |
 | --- | --- |
-| `compatibility.minimumIOS` | только подтверждённая минимальная iOS, иначе `null` → «Будет объявлено» |
-| `compatibility.devices` | только подтверждённые устройства, например `["iPhone"]` |
-| `links.fallbackDownloadUrl` | резервная ссылка (https). Если `null`, кнопка «Альтернативная загрузка» скрыта |
+| `releaseSource.platforms` | платформы: `id`, подпись, маска имени файла |
+| `compatibility.macOS`, `compatibility.windows` | только подтверждённые версии ОС, иначе `null` → «Будет объявлено» |
+| `pricing.licensePrice` | цена лицензии внутри приложения |
+| `links.fallbackDownloadUrl` | резервная https-ссылка; если `null`, кнопка скрыта |
 | `links.contactEmail`, `links.telegram` | контакты в подвале |
-| `releaseSource.mode` | `github` (по умолчанию) или `manual` — тогда берутся `manualReleases` |
+| `releaseSource.mode` | `github` (по умолчанию) или `manual` — тогда берутся `manualReleases` с `assets: { mac: {name,url}, windows: {name,url} }` |
 
-Если IPA больше 2 ГБ (лимит на файл в GitHub Releases), загрузите его во внешнее хранилище с прямой
-https-ссылкой и укажите её в `links.fallbackDownloadUrl` (или используйте `manual`-режим с `ipaUrl`).
+Файл в GitHub Releases ограничен 2 ГБ; больше — во внешнее хранилище и `links.fallbackDownloadUrl`.
 
-## Логотип, иконка и скриншоты
+## Тексты, скриншоты, картинки
 
-- `public/brand/logo-mark.svg` — знак в шапке и подвале; `public/brand/app-icon.svg` — иконка в карточке загрузки
-  (путь задаётся в `app.iconPath`); `public/brand/favicon.svg`.
-- Настоящие скриншоты: положите PNG в `public/assets/screens/` и пропишите их в `SCREEN_IMAGES`
-  в `src/components/Phone.tsx` (например, `{ home: 'assets/screens/home.png' }`). Подпись
-  «Демонстрационный макет» у такого экрана исчезнет.
-- Возможности: в `src/lib/content.ts` у каждой карточки есть `status: 'concept'`. Поменяйте на `'available'`,
-  когда функция действительно есть в релизе.
+- Тексты секций, возможности, FAQ, демо-приложения — `src/lib/content.ts`.
+- Скриншоты приложения — `public/assets/screens/*.jpg` (карта в `SCREENS`, `src/components/Phone.tsx`).
+- Рендер MacBook в первом экране — `public/assets/macbook/*`; пересобрать с другим скриншотом:
+  `scripts/render-macbook.py` (Blender 4+/5, см. комментарий в начале файла).
+- Цвета — `src/styles/tokens.css`. Иконки — `public/brand/`.

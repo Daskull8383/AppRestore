@@ -1,5 +1,5 @@
 {
-  "$comment": "Единый источник метаданных сайта. Сведения о релизах (версия, дата, размер, ссылка на IPA) по умолчанию берутся из GitHub Releases скриптом scripts/sync-releases.mjs. Не вписывайте сюда данные, которые не подтверждены.",
+  "$comment": "Единый источник метаданных сайта. Сведения о релизах (версия, дата, размер, ссылки на .dmg/.exe) берутся из GitHub Releases скриптом scripts/sync-releases.mjs. Не вписывайте сюда неподтверждённые данные.",
   "app": {
     "name": "AppRestore",
     "tagline": "Приложения, которые вы считали потерянными",
@@ -11,18 +11,23 @@
     "name": "AppRestore"
   },
   "releaseSource": {
-    "$comment": "github — брать релизы из GitHub Releases репозитория выше. manual — использовать только массив manualReleases ниже.",
+    "$comment": "github — брать релизы из GitHub Releases. manual — только manualReleases. platforms: какой файл релиза считать установщиком для каждой ОС (регулярное выражение по имени asset).",
     "mode": "github",
-    "assetPattern": "\\.ipa$",
-    "includePrereleases": false
+    "includePrereleases": false,
+    "platforms": [
+      { "id": "mac", "label": "macOS", "pattern": "\\.dmg$" },
+      { "id": "windows", "label": "Windows", "pattern": "\\.exe$" }
+    ]
   },
   "compatibility": {
-    "$comment": "Заполняйте только подтверждёнными данными. null / [] — на сайте показывается «Будет объявлено».",
-    "minimumIOS": null,
-    "devices": []
+    "$comment": "Только подтверждённые данные. null / [] — на сайте «Будет объявлено».",
+    "macOS": "13 Ventura и новее",
+    "windows": null,
+    "iOS": null,
+    "devices": ["iPhone"]
   },
   "pricing": {
-    "$comment": "Скачивание бесплатное; лицензия покупается внутри приложения. licensePrice — только подтверждённая цена (строка, например «990 ₽»), иначе null.",
+    "$comment": "Скачивание бесплатное; лицензия покупается внутри приложения. licensePrice — только подтверждённая цена, иначе null.",
     "download": "free",
     "inAppPurchase": true,
     "licensePrice": "990 ₽"

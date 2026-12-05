@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { ArrowDownToLine, ArrowRight, Search, ShieldCheck, History } from 'lucide-react';
-import { Phone } from '../components/Phone';
+import { ArrowDownToLine, ArrowRight, ShieldCheck } from 'lucide-react';
+import { PhoneConnected, RecentCard } from '../components/Phone';
 import { config, pricingNote } from '../lib/config';
 import { prefersReducedMotion } from '../lib/motion';
 
@@ -40,7 +40,7 @@ export function Hero() {
       <div className="container hero-inner">
         <div className="hero-copy" data-speed="0.14" data-fade>
           <p className="pill hero-in" style={{ ['--d' as any]: '0ms' }}>
-            <span className="dot" aria-hidden /> Независимый проект для iPhone и iPad
+            <span className="dot" aria-hidden /> Для Mac и Windows · работает с iPhone
           </p>
           <h1 id="hero-title" className="h1 hero-in" style={{ ['--d' as any]: '120ms' }}>
             Приложения, которые <span className="grad">вы считали потерянными</span>
@@ -61,16 +61,26 @@ export function Hero() {
 
         <div className="hero-stage" ref={stage} data-speed="-0.08">
           <div className="hero-device">
-            <Phone screen="home" />
+            <img
+              className="hero-macbook"
+              src={`${import.meta.env.BASE_URL}assets/macbook/macbook-overview-1600.webp`}
+              srcSet={`${import.meta.env.BASE_URL}assets/macbook/macbook-overview-900.webp 900w, ${import.meta.env.BASE_URL}assets/macbook/macbook-overview-1600.webp 1600w`}
+              sizes="(max-width: 960px) 92vw, 720px"
+              width={1600}
+              height={1270}
+              fetchPriority="high"
+              decoding="async"
+              alt="MacBook с открытым AppRestore: экран «Обзор» с архивом IPA, подключённым iPhone и быстрыми действиями (демо-данные)"
+            />
           </div>
-          <div className="fc-wrap fc-1" data-speed="-0.22" aria-hidden><div className="float-card">
-            <Search size={15} /> Поиск по ID и Bundle ID
-          </div></div>
-          <div className="fc-wrap fc-2" data-speed="0.18" aria-hidden><div className="float-card">
-            <ShieldCheck size={15} /> Проверка совместимости
-          </div></div>
-          <div className="fc-wrap fc-3" data-speed="-0.12" aria-hidden><div className="float-card">
-            <History size={15} /> История версий
+          <div className="fc-wrap fc-phone" data-speed="-0.16">
+            <PhoneConnected />
+          </div>
+          <div className="fc-wrap fc-recent" data-speed="-0.24">
+            <RecentCard />
+          </div>
+          <div className="fc-wrap fc-2" data-speed="0.12" aria-hidden><div className="float-card">
+            <ShieldCheck size={15} /> Проверка перед установкой
           </div></div>
         </div>
       </div>

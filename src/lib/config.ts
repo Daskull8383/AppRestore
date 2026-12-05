@@ -3,8 +3,8 @@ import raw from '../../config/app-config.json';
 export interface AppConfig {
   app: { name: string; tagline: string; description: string; iconPath: string };
   repository: { owner: string; name: string };
-  releaseSource: { mode: 'github' | 'manual'; assetPattern: string; includePrereleases: boolean };
-  compatibility: { minimumIOS: string | null; devices: string[] };
+  releaseSource: { mode: 'github' | 'manual'; includePrereleases: boolean; platforms: { id: string; label: string; pattern: string }[] };
+  compatibility: { macOS: string | null; windows: string | null; iOS: string | null; devices: string[] };
   pricing?: { download: 'free' | 'paid'; inAppPurchase: boolean; licensePrice: string | null };
   links: { fallbackDownloadUrl: string | null; contactEmail: string | null; telegram: string | null };
 }

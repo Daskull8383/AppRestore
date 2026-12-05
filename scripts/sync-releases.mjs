@@ -3,7 +3,8 @@
 //
 // Source: GitHub Releases of config.repository (public REST API), or
 // config.manualReleases when releaseSource.mode === "manual".
-// Each release keeps the URL of a REAL asset that matches assetPattern (.ipa).
+// Each release keeps the URLs of REAL assets matching releaseSource.platforms
+// (e.g. mac → .dmg, windows → .exe).
 // In CI (VERIFY_ASSETS=1) every asset URL is checked with a HEAD request.
 //
 //   node scripts/sync-releases.mjs            fetch from GitHub
@@ -29,7 +30,7 @@ if (problems.length) {
 function write(data) {
   mkdirSync(dirname(releasesPath), { recursive: true });
   writeFileSync(releasesPath, JSON.stringify(data, null, 2) + '\n');
-  const latest = data.latest ? `${data.latest.version} (${data.latest.ipaUrl ? 'IPA есть' : 'без IPA'})` : 'нет';
+  const latest = data.latest ? `${data.latest.version} (${Object.keys(data.latest.assets).join(', ') || 'без файлов'})` : 'нет';
   console.log(`releases.json: источник=${data.source}, релизов=${data.releases.length}, последний=${latest}`);
 }
 
@@ -66,27 +67,35 @@ async function fromGitHub() {
   if (res.status === 404) return { releases: [], note: 'repository or releases not found (404)' };
   if (!res.ok) throw new Error(`GitHub API ${res.status} ${res.statusText}`);
   const list = await res.json();
-  const re = new RegExp(cfg.releaseSource.assetPattern, 'i');
+  const platforms = cfg.releaseSource.platforms.map((p) => ({ ...p, re: new RegExp(p.pattern, 'i') }));
   const out = [];
   for (const r of list) {
     if (r.draft) continue;
     if (r.prerelease && !cfg.releaseSource.includePrereleases) continue;
-    const ipa = (r.assets || []).find((a) => re.test(a.name) && a.state === 'uploaded');
+    const assets = {};
+    for (const p of platforms) {
+      const list = (r.assets || []).filter((a) => p.re.test(a.name) && a.state === 'uploaded');
+      // Prefer an installer ("setup") over other matches, e.g. NSIS setup.exe vs. stray tools.
+      const a = list.find((x) => /setup|install/i.test(x.name)) ?? list[0];
+      if (!a) continue;
+      assets[p.id] = {
+        name: a.name,
+        url: a.browser_download_url,
+        sizeBytes: a.size,
+        // GitHub computes this digest itself ("sha256:<hex>") for uploaded assets.
+        sha256: typeof a.digest === 'string' && a.digest.startsWith('sha256:') ? a.digest.slice(7) : null,
+        verified: false,
+      };
+    }
     out.push({
       version: (r.tag_name || '').replace(/^v/i, '') || r.name || 'unknown',
       tag: r.tag_name,
       title: r.name || null,
       build: field(r.body, /^(?:build|сборка)\s*[:：]\s*(.+)$/im),
-      minimumIOS: field(r.body, /^(?:min(?:imum)?\s*ios|минимальная версия ios)\s*[:：]\s*(.+)$/im),
       date: r.published_at || r.created_at || null,
       prerelease: !!r.prerelease,
       releaseUrl: r.html_url,
-      ipaUrl: ipa ? ipa.browser_download_url : null,
-      ipaName: ipa ? ipa.name : null,
-      sizeBytes: ipa ? ipa.size : null,
-      // GitHub computes this digest itself ("sha256:<hex>") for uploaded assets.
-      sha256: ipa && typeof ipa.digest === 'string' && ipa.digest.startsWith('sha256:') ? ipa.digest.slice(7) : null,
-      verified: false,
+      assets,
       notes: parseNotes(r.body),
     });
   }
@@ -99,14 +108,10 @@ function fromManual() {
     tag: r.tag ?? null,
     title: r.title ?? null,
     build: r.build ?? null,
-    minimumIOS: r.minimumIOS ?? null,
     date: r.date ?? null,
     prerelease: !!r.prerelease,
     releaseUrl: r.releaseUrl ?? null,
-    ipaUrl: r.ipaUrl ?? null,
-    ipaName: r.ipaName ?? null,
-    sizeBytes: r.sizeBytes ?? null,
-    verified: false,
+    assets: Object.fromEntries(Object.entries(r.assets ?? {}).map(([k, a]) => [k, { sha256: null, sizeBytes: null, ...a, verified: false }])),
     notes: r.notes ?? [],
   }));
 }
@@ -154,15 +159,16 @@ async function main() {
 
   if (verify) {
     for (const r of releases) {
-      if (!r.ipaUrl) continue;
-      r.verified = await headOk(r.ipaUrl);
-      console.log(`проверка ${r.ipaUrl}: ${r.verified ? 'OK' : 'НЕДОСТУПНО'}`);
-      if (!r.verified && strict) process.exit(1);
+      for (const a of Object.values(r.assets)) {
+        a.verified = await headOk(a.url);
+        console.log(`проверка ${a.url}: ${a.verified ? 'OK' : 'НЕДОСТУПНО'}`);
+        if (!a.verified && strict) process.exit(1);
+      }
     }
   }
 
   releases.sort((a, b) => (Date.parse(b.date ?? 0) || 0) - (Date.parse(a.date ?? 0) || 0));
-  const latest = releases.find((r) => r.ipaUrl) ?? releases[0] ?? null;
+  const latest = releases.find((r) => Object.keys(r.assets).length) ?? releases[0] ?? null;
   write({ generatedAt: new Date().toISOString(), source: releases.length ? source : 'none', error, latest, releases });
 }
 

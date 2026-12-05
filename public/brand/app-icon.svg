@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="AppRestore">
   <!-- Временная иконка AppRestore. Замените файл (или укажите другой путь в config/app-config.json → app.iconPath). -->
   <defs>
-    <linearGradient id="bg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1a1f2b"/><stop offset="1" stop-color="#05070b"/></linearGradient>
-    <radialGradient id="glow" cx=".5" cy=".62" r=".6"><stop offset="0" stop-color="#4aa8ff" stop-opacity=".45"/><stop offset="1" stop-color="#4aa8ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#7d2649"/><stop offset=".5" stop-color="#55142f"/><stop offset="1" stop-color="#320a1c"/></linearGradient><linearGradient id="rim" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#f4e1b4"/><stop offset=".35" stop-color="#b98d47"/><stop offset=".6" stop-color="#f0d9a2"/><stop offset="1" stop-color="#9c7536"/></linearGradient>
+    <radialGradient id="glow" cx=".25" cy="0" r=".9"><stop offset="0" stop-color="#ffc6de" stop-opacity=".22"/><stop offset="1" stop-color="#ffc6de" stop-opacity="0"/></radialGradient>
     <linearGradient id="sp" x1="0" x2="1"><stop offset="0" stop-color="#3b6bff"/><stop offset=".22" stop-color="#8a5cff"/><stop offset=".42" stop-color="#ff3b6b"/><stop offset=".58" stop-color="#ff9a1f"/><stop offset=".72" stop-color="#ffe14d"/><stop offset=".86" stop-color="#3ddc84"/><stop offset="1" stop-color="#3ad0ff"/></linearGradient>
     <linearGradient id="gl" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".6" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <clipPath id="p"><rect x="26" y="70" width="128" height="42" rx="21"/></clipPath>
@@ -14,6 +14,6 @@
     <path fill="url(#sp)" d="M26 112V96c9-9 16-11 23-4s12 11 18 2 10-13 17-6 10 12 16 3 11-11 17-3 10 9 15 1 11-9 22-2V112z"/>
     <rect x="26" y="70" width="128" height="22" fill="url(#gl)"/>
   </g>
-  <rect x="26.5" y="70.5" width="127" height="41" rx="20.5" fill="none" stroke="#fff" stroke-opacity=".4"/>
-  <rect x=".5" y=".5" width="179" height="179" rx="39.5" fill="none" stroke="#fff" stroke-opacity=".08"/>
+  <rect x="26.5" y="70.5" width="127" height="41" rx="20.5" fill="none" stroke="url(#rim)" stroke-width="1.5"/>
+  <rect x="2" y="2" width="176" height="176" rx="38" fill="none" stroke="url(#rim)" stroke-width="3"/>
 </svg>

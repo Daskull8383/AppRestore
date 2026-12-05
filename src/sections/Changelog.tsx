@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 import { Accordion, Reveal, SectionHead } from '../components/ui';
-import { releasesUrl } from '../lib/config';
+import { config, releasesUrl } from '../lib/config';
 import { formatDate, formatSize, type ReleaseState } from '../lib/releases';
 
 export function Changelog({ state }: { state: ReleaseState }) {
@@ -49,11 +49,14 @@ export function Changelog({ state }: { state: ReleaseState }) {
                       <p className="muted">Описание изменений не указано.</p>
                     )}
                     <p className="notes-foot">
-                      {r.ipaUrl && (
-                        <a className="link" href={r.ipaUrl} rel="noopener">
-                          IPA{r.sizeBytes ? ` · ${formatSize(r.sizeBytes)}` : ''}
-                        </a>
-                      )}
+                      {config.releaseSource.platforms.map((p) => {
+                        const a = r.assets[p.id];
+                        return a ? (
+                          <a key={p.id} className="link" href={a.url} rel="noopener">
+                            {p.label}{a.sizeBytes ? ` · ${formatSize(a.sizeBytes)}` : ''}
+                          </a>
+                        ) : null;
+                      })}
                       {r.releaseUrl && (
                         <a className="link" href={r.releaseUrl} target="_blank" rel="noopener">
                           Релиз на GitHub <ExternalLink size={13} aria-hidden />
