@@ -61,6 +61,7 @@
 .hero-copy { display: grid; gap: 26px; justify-items: start; }
 .hero-sub { font-size: clamp(17px, 1.7vw, 20px); color: var(--text-2); max-width: 560px; line-height: 1.6; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+.hero-note { font-size: 13.5px; color: var(--text-3); margin-top: -8px; }
 .hero-in { animation: fadeUp 1s var(--ease) var(--d) both; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); filter: blur(6px); } }
 
@@ -256,6 +257,7 @@
 .dl-msg.bad { background: rgba(255,107,107,.06); border-color: rgba(255,107,107,.25); }
 .dl-msg.bad svg { color: var(--bad); }
 .dl-hash { font-size: 13px; color: var(--text-3); }
+.dl-price { color: var(--text-2); font-weight: 500; }
 .dl-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; font-size: 13.5px; color: var(--text-3); padding-top: 22px; border-top: 1px solid var(--line); }
 @media (max-width: 700px) {
   .dl-top { grid-template-columns: auto 1fr; }

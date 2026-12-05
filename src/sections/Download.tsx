@@ -1,6 +1,6 @@
 import { ArrowDownToLine, BookOpen, ExternalLink, AlertCircle, Clock, Link2 } from 'lucide-react';
 import { Reveal, SectionHead } from '../components/ui';
-import { asset, config, releasesUrl } from '../lib/config';
+import { asset, config, pricingNote, releasesUrl } from '../lib/config';
 import { formatDate, formatSize, type Release, type ReleaseState } from '../lib/releases';
 
 const TBA = 'Будет объявлено';
@@ -41,6 +41,12 @@ export function Download({ state, onInstall }: { state: ReleaseState; onInstall:
               <Meta k="Дата релиза" v={state.status === 'loading' ? null : formatDate(latest?.date ?? null) ?? TBA} loading={state.status === 'loading'} />
               <Meta k="Минимальная iOS" v={minIOS ? `iOS ${minIOS.replace(/^ios\s*/i, '')}` : TBA} />
               <Meta k="Устройства" v={devices.length ? devices.join(', ') : TBA} />
+              {config.pricing && (
+                <Meta
+                  k="Цена"
+                  v={[config.pricing.download === 'free' ? 'Бесплатно' : 'Платно', config.pricing.inAppPurchase ? `лицензия в приложении${config.pricing.licensePrice ? ` (${config.pricing.licensePrice})` : ''}` : null].filter(Boolean).join(', ')}
+                />
+              )}
             </dl>
 
             <div className="dl-actions">
@@ -82,6 +88,7 @@ export function Download({ state, onInstall }: { state: ReleaseState; onInstall:
                   Все релизы на GitHub <ExternalLink size={14} aria-hidden />
                 </a>
               )}
+              {pricingNote() && <span className="dl-price">{pricingNote()}.</span>}
               <span>Установка IPA требует подписи — см. инструкцию. Загрузка файла не означает автоматическую установку.</span>
             </div>
           </div>

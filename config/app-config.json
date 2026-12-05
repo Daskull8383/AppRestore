@@ -21,6 +21,12 @@
     "minimumIOS": null,
     "devices": []
   },
+  "pricing": {
+    "$comment": "Скачивание бесплатное; лицензия покупается внутри приложения. licensePrice — только подтверждённая цена (строка, например «990 ₽»), иначе null.",
+    "download": "free",
+    "inAppPurchase": true,
+    "licensePrice": "990 ₽"
+  },
   "links": {
     "fallbackDownloadUrl": null,
     "contactEmail": null,

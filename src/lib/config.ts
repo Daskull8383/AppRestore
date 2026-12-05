@@ -5,6 +5,7 @@ export interface AppConfig {
   repository: { owner: string; name: string };
   releaseSource: { mode: 'github' | 'manual'; assetPattern: string; includePrereleases: boolean };
   compatibility: { minimumIOS: string | null; devices: string[] };
+  pricing?: { download: 'free' | 'paid'; inAppPurchase: boolean; licensePrice: string | null };
   links: { fallbackDownloadUrl: string | null; contactEmail: string | null; telegram: string | null };
 }
 
@@ -15,3 +16,12 @@ export const releasesUrl = `${repoUrl}/releases`;
 
 /** Resolve a path inside /public against Vite's base (GitHub Pages sub-path). */
 export const asset = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, '')}`;
+
+/** Short pricing line shown near download buttons, built only from config. */
+export function pricingNote() {
+  const p = config.pricing;
+  if (!p) return null;
+  const parts = [p.download === 'free' ? 'Скачивание бесплатное' : null];
+  if (p.inAppPurchase) parts.push(p.licensePrice ? `лицензия — ${p.licensePrice}, покупка внутри приложения` : 'лицензия покупается внутри приложения');
+  return parts.filter(Boolean).join(' · ') || null;
+}

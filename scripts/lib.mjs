@@ -27,6 +27,11 @@ export function validateConfig(c) {
   try { new RegExp(c.releaseSource?.assetPattern ?? ''); } catch { e.push('releaseSource.assetPattern: некорректное регулярное выражение'); }
   if (!isNullOrStr(c.compatibility?.minimumIOS)) e.push('compatibility.minimumIOS: строка или null');
   if (!Array.isArray(c.compatibility?.devices) || !c.compatibility.devices.every(isStr)) e.push('compatibility.devices: массив строк');
+  if (c.pricing) {
+    if (!['free', 'paid'].includes(c.pricing.download)) e.push('pricing.download: "free" или "paid"');
+    if (typeof c.pricing.inAppPurchase !== 'boolean') e.push('pricing.inAppPurchase: true/false');
+    if (!isNullOrStr(c.pricing.licensePrice)) e.push('pricing.licensePrice: строка или null');
+  }
   const l = c.links ?? {};
   if (l.fallbackDownloadUrl !== null && !isHttps(l.fallbackDownloadUrl)) e.push('links.fallbackDownloadUrl: https-ссылка или null');
   if (!isNullOrStr(l.contactEmail)) e.push('links.contactEmail: строка или null');

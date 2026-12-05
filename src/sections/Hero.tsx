@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ArrowDownToLine, ArrowRight, Search, ShieldCheck, History } from 'lucide-react';
 import { Phone } from '../components/Phone';
-import { config } from '../lib/config';
+import { config, pricingNote } from '../lib/config';
 import { prefersReducedMotion } from '../lib/motion';
 
 export function Hero() {
@@ -56,6 +56,7 @@ export function Hero() {
               Как это работает <ArrowRight size={18} aria-hidden />
             </a>
           </div>
+          {pricingNote() && <p className="hero-note hero-in" style={{ ['--d' as any]: '480ms' }}>{pricingNote()}</p>}
         </div>
 
         <div className="hero-stage" ref={stage} data-speed="-0.08">

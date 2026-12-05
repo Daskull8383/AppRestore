@@ -1,6 +1,7 @@
 // Тексты лендинга. Метаданные релизов здесь НЕ хранятся — они приходят из
 // public/data/releases.json (генерируется из GitHub Releases) и config/app-config.json.
 import type { LucideIcon } from 'lucide-react';
+import { config } from './config';
 import { Archive, Sparkles, ShieldCheck, Radar, Search, History } from 'lucide-react';
 
 export const nav = [
@@ -75,6 +76,13 @@ export const faq: { q: string; a: string[] }[] = [
     a: [
       'AppRestore — независимый проект, который помогает находить информацию о приложениях, исчезнувших из App Store, и проверять, какие законные способы восстановления доступа к ним существуют.',
       'AppRestore не является продуктом Apple и не связан с Apple Inc.',
+    ],
+  },
+  {
+    q: 'Сколько стоит AppRestore?',
+    a: [
+      `Скачать AppRestore можно бесплатно. Лицензия${config.pricing?.licensePrice ? ` стоит ${config.pricing.licensePrice} и` : ''} покупается внутри самого приложения — условия показываются там до оплаты.`,
+      'На этом сайте оплата не принимается, и мы никогда не просим ввести данные карты на сторонних страницах.',
     ],
   },
   {
